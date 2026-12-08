@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrumpCraft Control — Minecraft Server Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="grass-top-bar" aria-hidden="true">
+    <div class="grass-edge"></div>
+    <div class="dirt-edge"></div>
+  </div>
+
+  <div class="app-shell">
+    <div id="preview-banner" class="preview-banner hidden" role="status">
+      <div class="preview-banner-text">
+        <span class="badge badge-gold">PREVIEW MODE</span>
+        <span>Showing sample BuildTools &amp; plugin data. Deploy <code>server.py</code> on the Minecraft server for live stats &amp; real 1-click updates.</span>
+      </div>
+      <button id="btn-retry-live" class="mc-btn mc-btn-small" type="button">Retry Live API</button>
+    </div>
+
+    <header class="mc-header mc-panel">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Pixel Grass Block SVG -->
+          <svg viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges">
+            <rect width="16" height="4" fill="#52a535" />
+            <rect x="0" y="3" width="3" height="2" fill="#52a535" />
+            <rect x="5" y="3" width="2" height="2" fill="#52a535" />
+            <rect x="9" y="3" width="4" height="2" fill="#52a535" />
+            <rect x="14" y="3" width="2" height="2" fill="#52a535" />
+            <rect x="2" y="1" width="3" height="1" fill="#70c44d" />
+            <rect x="10" y="1" width="4" height="1" fill="#70c44d" />
+            <rect x="0" y="4" width="16" height="12" fill="#7c5233" />
+            <rect x="3" y="4" width="2" height="1" fill="#52a535" />
+            <rect x="7" y="4" width="2" height="1" fill="#52a535" />
+            <rect x="13" y="4" width="1" height="1" fill="#52a535" />
+            <rect x="2" y="7" width="3" height="2" fill="#634027" />
+            <rect x="9" y="8" width="4" height="2" fill="#634027" />
+            <rect x="5" y="12" width="3" height="2" fill="#916341" />
+            <rect x="12" y="12" width="2" height="2" fill="#634027" />
+          </svg>
+        </div>
+        <div>
+          <div class="title-row">
+            <h1>CrumpCraft Server</h1>
+            <span id="header-status-pill" class="status-pill status-checking">
+              <span class="torch-dot" aria-hidden="true"></span>
+              <span id="header-status-text">Checking...</span>
+            </span>
+          </div>
+          <p class="subtitle">BuildTools Server Monitor, 1-Click Updates &amp; Idea Board</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-copy-ip" class="mc-btn mc-btn-stone" type="button" title="Copy server address">
+          <span class="mono" id="server-addr-label">mc.example.lan:25565</span>
+          <span class="copy-hint" id="copy-hint">Copy</span>
+        </button>
+        <button id="btn-refresh-all" class="mc-btn mc-btn-emerald" type="button">
+          Refresh Stats
+        </button>
+        <button id="btn-restart-server" class="mc-btn mc-btn-gold hidden" type="button" title="Restart the Minecraft server">
+          Restart Server
+        </button>
+      </div>
+    </header>
+
+    <nav class="mc-tabs" aria-label="Dashboard sections">
+      <button class="mc-tab active" data-tab="monitor" type="button">
+        <span class="tab-glyph" aria-hidden="true">&#9635;</span>
+        Server Monitor
+      </button>
+      <button class="mc-tab" data-tab="updates" type="button">
+        <span class="tab-glyph" aria-hidden="true">&#9874;</span>
+        Updates &amp; Plugins
+        <span id="tab-updates-badge" class="tab-badge hidden">0</span>
+      </button>
+      <button class="mc-tab" data-tab="requests" type="button">
+        <span class="tab-glyph" aria-hidden="true">&#9998;</span>
+        Request a Plugin / Feature
+        <span id="tab-requests-badge" class="tab-badge tab-badge-diamond hidden">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: SERVER MONITOR -->
+    <main id="tab-monitor" class="tab-panel active">
+      <div id="updates-alert-banner" class="alert-banner hidden">
+        <div class="alert-banner-content">
+          <span class="badge badge-emerald">UPDATES READY</span>
+          <span id="updates-alert-text">Updates are available for your server or plugins.</span>
+        </div>
+        <div class="alert-banner-actions">
+          <button id="btn-go-updates" class="mc-btn mc-btn-stone mc-btn-small" type="button">Review Updates</button>
+          <button id="btn-banner-update-all" class="mc-btn mc-btn-emerald mc-btn-small" type="button">Update All Plugins</button>
+        </div>
+      </div>
+
+      <section class="stats-grid" aria-label="Server statistics">
+        <article class="mc-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Server Status</span>
+            <span class="pixel-badge badge-emerald" id="stat-flavor-badge">Spigot</span>
+          </div>
+          <div class="stat-value" id="stat-status">Checking...</div>
+          <div class="stat-meta" id="stat-version-line">Version: —</div>
+        </article>
+
+        <article class="mc-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Server Uptime</span>
+            <span class="pixel-badge badge-gold">LIVE</span>
+          </div>
+          <div class="stat-value mono" id="stat-uptime">—</div>
+          <div class="stat-meta" id="stat-uptime-since">Started: —</div>
+        </article>
+
+        <article class="mc-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Players Online</span>
+            <span class="pixel-badge badge-diamond" id="stat-ping">Ping — ms</span>
+          </div>
+          <div class="stat-value mono" id="stat-players">0 / 20</div>
+          <div class="xp-bar-track" aria-hidden="true">
+            <div id="players-xp-fill" class="xp-bar-fill xp-diamond" style="width: 0%"></div>
+          </div>
+        </article>
+
+        <article class="mc-panel stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Memory (JVM / Host)</span>
+            <span class="pixel-badge badge-stone" id="stat-disk-free">Disk: —</span>
+          </div>
+          <div class="stat-value mono" id="stat-memory">—</div>
+          <div class="xp-bar-track" aria-hidden="true">
+            <div id="memory-xp-fill" class="xp-bar-fill xp-emerald" style="width: 0%"></div>
+          </div>
+        </article>
+      </section>
+
+      <div class="two-col-grid">
+        <section class="mc-panel section-card">
+          <div class="section-header">
+            <h2>World &amp; BuildTools Info</h2>
+            <span class="last-checked" id="last-checked-label">Updated: —</span>
+          </div>
+          <dl class="kv-list">
+            <div class="kv-row">
+              <dt>MOTD</dt>
+              <dd>
+                <div id="info-motd" class="motd-box">—</div>
+                <form id="motd-form" class="motd-form hidden">
+                  <textarea id="motd-input" class="mc-textarea" rows="2" maxlength="150" placeholder="Welcome to CrumpCraft!"></textarea>
+                  <p class="muted-text small-note">Two lines max. Colours: type &amp; and a code, e.g. &amp;a green, &amp;6 gold, &amp;l bold. Shows after a restart.</p>
+                  <div class="motd-actions">
+                    <button id="btn-motd-save" class="mc-btn mc-btn-stone mc-btn-small" type="submit">Save</button>
+                    <button id="btn-motd-save-restart" class="mc-btn mc-btn-gold mc-btn-small" type="button">Save &amp; Restart</button>
+                    <button id="btn-motd-cancel" class="mc-btn mc-btn-stone mc-btn-small" type="button">Cancel</button>
+                    <span id="motd-feedback" class="muted-text"></span>
+                  </div>
+                </form>
+                <button id="btn-motd-edit" class="mc-btn mc-btn-stone mc-btn-small hidden" type="button">Change MOTD</button>
+              </dd>
+            </div>
+            <div class="kv-row">
+              <dt>Server Host</dt>
+              <dd class="mono" id="info-host">mc.example.lan:25565</dd>
+            </div>
+            <div class="kv-row">
+              <dt>BuildTools Dir</dt>
+              <dd class="mono" id="info-mc-dir">—</dd>
+            </div>
+            <div class="kv-row">
+              <dt>Active Server JAR</dt>
+              <dd class="mono" id="info-server-jar">—</dd>
+            </div>
+            <div class="kv-row">
+              <dt>BuildTools.jar</dt>
+              <dd id="info-buildtools">—</dd>
+            </div>
+            <div class="kv-row">
+              <dt>Installed Plugins</dt>
+              <dd id="info-plugins-summary">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="mc-panel section-card">
+          <div class="section-header">
+            <h2>Online Adventurers</h2>
+            <span class="pixel-badge badge-diamond" id="online-count-chip">0 online</span>
+          </div>
+          <div id="players-list" class="players-list">
+            <p class="empty-hint">No players online right now.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: UPDATES & PLUGINS -->
+    <main id="tab-updates" class="tab-panel">
+      <section class="mc-panel section-card updates-toolbar">
+        <div>
+          <h2>Anvil Update Center</h2>
+          <p class="muted-text">Checks BuildTools / server core and every plugin JAR in <code>plugins/</code>. Backups are saved automatically before any update.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-check-updates" class="mc-btn mc-btn-stone" type="button">Check for Updates</button>
+          <button id="btn-update-all" class="mc-btn mc-btn-emerald" type="button">Update All Plugins</button>
+        </div>
+      </section>
+
+      <section class="mc-panel section-card server-core-card">
+        <div class="section-header">
+          <div class="core-title-group">
+            <span class="pixel-badge badge-gold">SERVER CORE</span>
+            <h3 id="core-name">Spigot (BuildTools)</h3>
+          </div>
+          <span id="core-status-badge" class="status-tag tag-neutral">Not Checked</span>
+        </div>
+        <div class="core-grid">
+          <div>
+            <span class="mini-label">Installed Version</span>
+            <div class="mono strong-val" id="core-installed">—</div>
+          </div>
+          <div>
+            <span class="mini-label">Latest Available</span>
+            <div class="mono strong-val" id="core-latest">—</div>
+          </div>
+          <div>
+            <span class="mini-label">Build Method</span>
+            <div class="mono" id="core-method">BuildTools.jar</div>
+          </div>
+          <div class="core-action-cell">
+            <button id="btn-update-server" class="mc-btn mc-btn-emerald" type="button" disabled>
+              1-Click Update Server
+            </button>
+          </div>
+        </div>
+        <p id="core-note" class="muted-text core-note hidden"></p>
+      </section>
+
+      <section class="mc-panel section-card">
+        <div class="section-header plugins-header">
+          <h2>Installed Plugins (<span id="plugins-count">0</span>)</h2>
+          <div class="plugin-filters">
+            <input id="plugin-search" class="mc-input" type="search" placeholder="Search plugins..." aria-label="Search plugins" />
+            <select id="plugin-filter" class="mc-select" aria-label="Filter plugins">
+              <option value="all">All Plugins</option>
+              <option value="updates">Updates Available</option>
+              <option value="uptodate">Up to Date</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="plugins-list" class="plugins-grid">
+          <p class="empty-hint">Loading plugins...</p>
+        </div>
+      </section>
+
+      <section id="job-console-panel" class="mc-panel section-card hidden">
+        <div class="section-header">
+          <div class="core-title-group">
+            <span id="job-status-badge" class="pixel-badge badge-gold">RUNNING</span>
+            <h3 id="job-title">Update Console</h3>
+          </div>
+          <button id="btn-close-console" class="mc-btn mc-btn-stone mc-btn-small" type="button">Hide Log</button>
+        </div>
+        <pre id="job-log-output" class="console-log"></pre>
+      </section>
+    </main>
+
+    <!-- TAB 3: PLAYER REQUEST BOARD -->
+    <main id="tab-requests" class="tab-panel">
+      <div class="requests-layout">
+        <section class="mc-panel section-card">
+          <div class="section-header">
+            <div>
+              <h2>Book &amp; Quill — Request Board</h2>
+              <p class="muted-text">Hey there! Ask for a new plugin, custom command, minigame, or server tweak and the Dev Team will find or build it for you.</p>
+            </div>
+          </div>
+
+          <form id="request-form" class="mc-form">
+            <div class="form-group">
+              <label>What kind of request is this?</label>
+              <div class="category-chips" role="radiogroup" aria-label="Request category">
+                <button type="button" class="chip active" data-category="plugin">New Plugin</button>
+                <button type="button" class="chip" data-category="feature">Custom Feature</button>
+                <button type="button" class="chip" data-category="command">Command / Rule</button>
+                <button type="button" class="chip" data-category="bugfix">Bug / Fix</button>
+              </div>
+              <input type="hidden" id="req-category" value="plugin" />
+            </div>
+
+            <div class="form-group">
+              <label for="req-title">Idea or Plugin Name <span class="req-star">*</span></label>
+              <input id="req-title" class="mc-input" type="text" required maxlength="100" placeholder="e.g. Graves plugin so items don't despawn, or /home command" />
+            </div>
+
+            <div class="form-group">
+              <label for="req-description">What should it do? <span class="req-star">*</span></label>
+              <textarea id="req-description" class="mc-textarea" rows="4" required maxlength="1500" placeholder="Describe how it should work in game, who can use it, or any cool ideas you want added..."></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="req-url">Plugin Link (Optional)</label>
+                <input id="req-url" class="mc-input" type="url" placeholder="https://modrinth.com/plugin/... or SpigotMC link" />
+              </div>
+              <div class="form-group">
+                <label for="req-author">Requested By</label>
+                <input id="req-author" class="mc-input" type="text" maxlength="40" value="Player" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="btn-submit-request" class="mc-btn mc-btn-emerald" type="submit">
+                Send Request to AI Team
+              </button>
+              <span id="request-feedback" class="form-feedback" role="status"></span>
+            </div>
+          </form>
+        </section>
+
+        <section class="mc-panel section-card">
+          <div class="section-header">
+            <h2>Submitted Requests</h2>
+            <span id="requests-count-badge" class="pixel-badge badge-diamond">0 total</span>
+          </div>
+          <div id="requests-list" class="requests-list">
+            <p class="empty-hint">No requests yet. Use the form to send your first idea!</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="mc-footer">
+      <span>CrumpCraft LAN Dashboard &bull; Host: <code>mc.example.lan</code></span>
+      <div class="footer-right">
+        <label class="toggle-label">
+          <input id="auto-refresh-toggle" type="checkbox" checked />
+          <span>Auto-refresh (15s)</span>
+        </label>
+        <button id="btn-toggle-demo" class="link-btn" type="button">Switch to Preview Mode</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

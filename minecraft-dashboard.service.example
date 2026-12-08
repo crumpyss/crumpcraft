@@ -1,0 +1,17 @@
+[Unit]
+Description=CrumpCraft Minecraft Server Dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=minecraft
+Group=minecraft
+WorkingDirectory=/opt/minecraft-dashboard
+EnvironmentFile=/opt/minecraft-dashboard/.env
+ExecStart=/usr/bin/python3 /opt/minecraft-dashboard/server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
