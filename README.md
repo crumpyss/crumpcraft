@@ -5,6 +5,8 @@ safe one-click plugin updates, and a request board where players ask for new plu
 
 Python 3.12+ standard library only, no pip installs. Runs on the Minecraft host itself.
 
+![CrumpCraft dashboard in demo mode](docs/screenshot.png)
+
 ## Features
 
 - **Server monitor:** online/offline, MOTD, ping, players online (with names), JVM uptime and memory, host memory,
